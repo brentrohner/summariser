@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "summarise-skill"
+version = "0.1.0"
+description = "A portable YouTube transcript summariser skill bundle for Codex and Claude Code."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+authors = [
+  { name = "Open source contributors" }
+]
+keywords = ["youtube", "transcript", "summariser", "codex", "claude-code", "skill"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: Utilities",
+]
+dependencies = [
+  "youtube-transcript-api==1.2.4",
+]
+
+[project.scripts]
+summarise-fetch-transcript = "summarise_skill.fetch_transcript:main"
+summarise-skill-install = "summarise_skill.install:main"
+
+[project.optional-dependencies]
+dev = [
+  "build>=1.2.2",
+  "ruff>=0.11.5",
+]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["summarise_skill*"]
+
+[tool.setuptools.package-data]
+summarise_skill = [
+  "templates/claude/*.tmpl",
+  "templates/codex/*.tmpl",
+  "templates/codex/agents/*.tmpl",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"

@@ -1,0 +1,48 @@
+---
+name: summarise
+description: Summarize a YouTube video from a URL by fetching its transcript with a bundled Python tool, then returning a concise summary. Use for `/summarise <url>` and for requests to summarize or extract takeaways from a YouTube link.
+---
+
+# Summarise
+
+Use `$ARGUMENTS` as the raw YouTube URL input for this skill.
+
+## Workflow
+
+1. Read `$ARGUMENTS` as the YouTube URL.
+2. If `$ARGUMENTS` is empty or does not contain a YouTube URL, ask for a valid YouTube URL and stop.
+3. Run this command exactly:
+
+```bash
+"__PYTHON__" "__FETCH_SCRIPT__" "$ARGUMENTS" --json
+```
+
+4. Parse the JSON result.
+5. If `ok` is `false`, explain the failure clearly using `error_code` and `error_message`, and stop.
+6. If `ok` is `true` and `transcript_text` is present, summarize it directly in the user's prompt language.
+7. If `ok` is `true` and `transcript_text` is `null`, read `transcript_manifest_path` first.
+8. Then process `transcript_chunk_paths` in order with this fixed map-reduce flow:
+   read one chunk file at a time,
+   write exactly 3 to 5 flat bullets for that chunk covering main claims, examples, and notable moments,
+   include timestamps when the chunk makes them relevant,
+   keep the chunk notes short enough that all chunk notes can fit in context together.
+9. After all chunk notes are complete, merge them into the final summary, deduplicate repeated points, and prioritize the strongest ideas over chronology.
+10. Do not try to read the full transcript file in one shot unless the user explicitly asks for the raw transcript.
+
+## Output format
+
+- Include the title when available.
+- Keep the output concise.
+- Use these sections:
+  `Overview`
+  `Key Points`
+  `Takeaways`
+- Add `Notable Moments` only when timestamps materially help.
+
+## Notes
+
+- This skill does not download or transcribe audio when captions are missing.
+- Do not call an external LLM API for the final summary.
+- Prefer `transcript_text` when present.
+- For long videos, rely on `transcript_manifest_path` and `transcript_chunk_paths` instead of oversized tool output files.
+- Respect `selection_reason`, `selected_transcript_is_generated`, and `available_transcripts` when explaining transcript quality or language choices.

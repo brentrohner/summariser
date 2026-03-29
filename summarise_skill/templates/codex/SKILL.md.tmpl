@@ -1,0 +1,52 @@
+---
+name: summarise
+description: Summarize a YouTube video from a URL by fetching its transcript with a bundled Python tool, then returning a concise summary. Use when the user asks to summarize or summarise a YouTube video, provides `$summarise <url>`, or asks for takeaways from a YouTube link.
+---
+
+# Summarise
+
+Use the bundled transcript fetcher before you summarize anything.
+
+## Inputs
+
+- Accept a YouTube URL from the user message or from explicit skill invocation such as `$summarise <url>`.
+- If there is no YouTube URL, ask for one and stop.
+
+## Workflow
+
+1. Extract the first YouTube URL from the request.
+2. Run this command exactly, replacing `<url>` with the extracted URL:
+
+```bash
+"__PYTHON__" "__FETCH_SCRIPT__" "<url>" --json
+```
+
+3. Parse the JSON result.
+4. If `ok` is `false`, explain the failure clearly using `error_code` and `error_message`, and do not fabricate a summary.
+5. If `ok` is `true` and `transcript_text` is present, summarize it directly in the user's prompt language.
+6. If `ok` is `true` and `transcript_text` is `null`, read `transcript_manifest_path` first.
+7. Then process `transcript_chunk_paths` in order with this fixed map-reduce flow:
+   read one chunk file at a time,
+   write exactly 3 to 5 flat bullets for that chunk covering main claims, examples, and notable moments,
+   include timestamps when the chunk makes them relevant,
+   keep the chunk notes short enough that all chunk notes can fit in context together.
+8. After all chunk notes are complete, merge them into the final summary, deduplicate repeated points, and prioritize the strongest ideas over chronology.
+9. Do not try to read the full transcript file in one shot unless the user explicitly asks for the raw transcript.
+
+## Output format
+
+- Include the title when available.
+- Keep the output concise.
+- Use these sections:
+  `Overview`
+  `Key Points`
+  `Takeaways`
+- Add `Notable Moments` only when timestamps materially help.
+
+## Notes
+
+- The tool only works with videos that already have a transcript or captions.
+- Do not call any external LLM API. Summarization happens in-chat from the fetched transcript.
+- Prefer `transcript_text` when present.
+- For long videos, rely on `transcript_manifest_path` and `transcript_chunk_paths` instead of oversized tool output files.
+- Respect `selection_reason`, `selected_transcript_is_generated`, and `available_transcripts` when explaining transcript quality or language choices.

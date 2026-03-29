@@ -1,0 +1,1 @@
+"""Codex agent template resources."""
