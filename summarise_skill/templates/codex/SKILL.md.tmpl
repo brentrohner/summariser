@@ -1,6 +1,6 @@
 ---
 name: summarise
-description: Summarize a YouTube video from a URL by fetching its transcript with a bundled Python tool, then returning a concise summary. Use when the user asks to summarize or summarise a YouTube video, provides `$summarise <url>`, or asks for takeaways from a YouTube link.
+description: Summarize a YouTube video or Apple Podcasts episode from a URL by fetching its transcript with a bundled Python tool, then returning a concise summary. Use when the user asks to summarize or summarise a YouTube video or Apple Podcasts episode, provides `$summarise <url>`, or asks for takeaways from a supported link.
 ---
 
 # Summarise
@@ -9,12 +9,12 @@ Use the bundled transcript fetcher before you summarize anything.
 
 ## Inputs
 
-- Accept a YouTube URL from the user message or from explicit skill invocation such as `$summarise <url>`.
-- If there is no YouTube URL, ask for one and stop.
+- Accept a YouTube URL or Apple Podcasts episode URL from the user message or from explicit skill invocation such as `$summarise <url>`.
+- If there is no supported URL, ask for one and stop.
 
 ## Workflow
 
-1. Extract the first YouTube URL from the request.
+1. Extract the first supported URL from the request.
 2. Run this command exactly, replacing `<url>` with the extracted URL:
 
 ```bash
@@ -45,8 +45,9 @@ Use the bundled transcript fetcher before you summarize anything.
 
 ## Notes
 
-- The tool only works with videos that already have a transcript or captions.
+- YouTube requires an existing transcript.
+- Apple Podcasts depends on a published RSS transcript file.
 - Do not call any external LLM API. Summarization happens in-chat from the fetched transcript.
 - Prefer `transcript_text` when present.
-- For long videos, rely on `transcript_manifest_path` and `transcript_chunk_paths` instead of oversized tool output files.
+- For long videos or episodes, rely on `transcript_manifest_path` and `transcript_chunk_paths` instead of oversized tool output files.
 - Respect `selection_reason`, `selected_transcript_is_generated`, and `available_transcripts` when explaining transcript quality or language choices.

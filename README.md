@@ -1,6 +1,6 @@
 # `summarise` Skill Bundle
 
-`summarise` is a portable YouTube transcript summariser skill for Codex and Claude Code. It fetches transcripts, caches and chunks long videos, and gives both hosts a stable manifest to summarize from.
+`summarise` is a portable transcript summariser skill for Codex and Claude Code. It fetches YouTube and Apple Podcasts transcripts, caches and chunks long episodes, and gives both hosts a stable manifest to summarize from.
 
 This repository contains one Python package plus two thin wrappers:
 
@@ -52,18 +52,20 @@ Codex:
 
 ```text
 $summarise https://www.youtube.com/watch?v=VIDEO_ID
+$summarise https://podcasts.apple.com/us/podcast/example-show/idSHOW_ID?i=EPISODE_ID
 ```
 
 Claude Code:
 
 ```text
 /summarise https://www.youtube.com/watch?v=VIDEO_ID
+/summarise https://podcasts.apple.com/us/podcast/example-show/idSHOW_ID?i=EPISODE_ID
 ```
 
 Both wrappers:
 
 - fetch the transcript first with the bundled Python tool
-- stop with a clear error if the video has no transcript
+- stop with a clear error if no supported transcript is available
 - summarize in the user's prompt language
 - use `Overview`, `Key Points`, and `Takeaways`
 
@@ -71,6 +73,7 @@ If you install the package into an environment, these console entry points are a
 
 ```bash
 summarise-fetch-transcript "https://www.youtube.com/watch?v=VIDEO_ID" --json
+summarise-fetch-transcript "https://podcasts.apple.com/us/podcast/example-show/idSHOW_ID?i=EPISODE_ID" --json
 summarise-skill-install --host both
 ```
 
@@ -80,20 +83,26 @@ You can call the shared fetcher directly:
 
 ```bash
 python3 fetch_transcript.py "https://www.youtube.com/watch?v=VIDEO_ID" --json
+python3 fetch_transcript.py "https://podcasts.apple.com/us/podcast/example-show/idSHOW_ID?i=EPISODE_ID" --json
 ```
 
 Prefer a language and ignore cache if needed:
 
 ```bash
 python3 fetch_transcript.py "https://www.youtube.com/watch?v=VIDEO_ID" --json --preferred-language en --refresh
+python3 fetch_transcript.py "https://podcasts.apple.com/us/podcast/example-show/idSHOW_ID?i=EPISODE_ID" --json --preferred-language en --refresh
 ```
 
 The JSON payload shape is:
 
 - `ok`
+- `source`
 - `input_url`
 - `normalized_url`
+- `content_id`
 - `video_id`
+- `episode_id`
+- `show_id`
 - `title`
 - `transcript_language`
 - `transcript_language_name`
@@ -113,7 +122,7 @@ The JSON payload shape is:
 - `error_code`
 - `error_message`
 
-For shorter videos, `transcript_text` is returned inline.
+For shorter videos or episodes, `transcript_text` is returned inline.
 
 For longer videos, the fetcher writes:
 
@@ -123,7 +132,16 @@ For longer videos, the fetcher writes:
 
 and sets `transcript_text` to `null` so host tools do not have to ingest one oversized tool-result file.
 
-The manifest contains chunk ordering and timestamp metadata so Codex and Claude Code can summarize long videos with a fixed map-reduce flow.
+The manifest contains chunk ordering and timestamp metadata so Codex and Claude Code can summarize long videos and podcast episodes with a fixed map-reduce flow.
+
+## Apple Podcasts Support
+
+Apple Podcasts support works through the public podcast feed:
+
+- the fetcher looks for a public transcript file in the episode's RSS feed, typically via `<podcast:transcript>`
+- if the feed does not publish a transcript file, the fetcher returns `transcript_unavailable`
+
+This implementation does not depend on Apple's private web API, does not do live scraping, and only works for episodes whose publishers expose a transcript file publicly.
 
 ## Development
 

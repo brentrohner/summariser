@@ -1,4 +1,4 @@
-"""Portable YouTube summariser skill bundle."""
+"""Portable YouTube and Apple Podcasts summariser skill bundle."""
 
 __all__ = ["__version__"]
 

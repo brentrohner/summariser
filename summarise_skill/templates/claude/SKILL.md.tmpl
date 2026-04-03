@@ -1,16 +1,16 @@
 ---
 name: summarise
-description: Summarize a YouTube video from a URL by fetching its transcript with a bundled Python tool, then returning a concise summary. Use for `/summarise <url>` and for requests to summarize or extract takeaways from a YouTube link.
+description: Summarize a YouTube video or Apple Podcasts episode from a URL by fetching its transcript with a bundled Python tool, then returning a concise summary. Use for `/summarise <url>` and for requests to summarize or extract takeaways from a supported link.
 ---
 
 # Summarise
 
-Use `$ARGUMENTS` as the raw YouTube URL input for this skill.
+Use `$ARGUMENTS` as the raw supported URL input for this skill.
 
 ## Workflow
 
-1. Read `$ARGUMENTS` as the YouTube URL.
-2. If `$ARGUMENTS` is empty or does not contain a YouTube URL, ask for a valid YouTube URL and stop.
+1. Read `$ARGUMENTS` as the YouTube or Apple Podcasts episode URL.
+2. If `$ARGUMENTS` is empty or does not contain a supported URL, ask for a valid URL and stop.
 3. Run this command exactly:
 
 ```bash
@@ -41,8 +41,9 @@ Use `$ARGUMENTS` as the raw YouTube URL input for this skill.
 
 ## Notes
 
-- This skill does not download or transcribe audio when captions are missing.
+- YouTube still depends on an existing transcript.
+- Apple Podcasts depends on a published RSS transcript file.
 - Do not call an external LLM API for the final summary.
 - Prefer `transcript_text` when present.
-- For long videos, rely on `transcript_manifest_path` and `transcript_chunk_paths` instead of oversized tool output files.
+- For long videos or episodes, rely on `transcript_manifest_path` and `transcript_chunk_paths` instead of oversized tool output files.
 - Respect `selection_reason`, `selected_transcript_is_generated`, and `available_transcripts` when explaining transcript quality or language choices.
